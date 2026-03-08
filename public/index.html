@@ -1,40 +1,71 @@
 <!DOCTYPE html>
 <html>
+<head>
+<meta charset="UTF-8">
+<title>TODO</title>
+</head>
+
 <body>
 
-<input id="name" placeholder="username">
-<button onclick="login()">Login</button>
-<button onclick="getData()">Get Data</button>
+<h1>TODO App</h1>
 
-<p id="result"></p>
+<input id="taskInput">
+<button onclick="addTask()">Add</button>
+
+<ul id="taskList"></ul>
 
 <script>
-let token = ""
 
-function login() {
-  fetch("/login", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-      username: document.getElementById("name").value
-    })
-  })
-  .then(res => res.json())
-  .then(data => {
-    token = data.token
-    document.getElementById("result").textContent = "Logged in"
-  })
+async function loadTasks(){
+
+ const res = await fetch("/tasks")
+ const tasks = await res.json()
+
+ const list = document.getElementById("taskList")
+ list.innerHTML = ""
+
+ tasks.forEach(task => {
+
+   const li = document.createElement("li")
+
+   li.innerHTML =
+     task.title +
+     " <button onclick='deleteTask("+task.id+")'>X</button>"
+
+   list.appendChild(li)
+
+ })
+
 }
 
-function getData() {
-  fetch("/api/data", {
-    headers: { Authorization: token }
-  })
-  .then(res => res.json())
-  .then(data => {
-    document.getElementById("result").textContent = data.message
-  })
+async function addTask(){
+
+ const input = document.getElementById("taskInput")
+
+ await fetch("/tasks",{
+  method:"POST",
+  headers:{ "Content-Type":"application/json" },
+  body: JSON.stringify({title:input.value})
+ })
+
+ input.value=""
+
+ loadTasks()
+
 }
+
+async function deleteTask(id){
+
+ await fetch("/tasks/"+id,{
+   method:"DELETE"
+ })
+
+ loadTasks()
+
+}
+
+loadTasks()
+
 </script>
 
 </body>
