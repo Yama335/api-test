@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<input id="name" placeholder="username">
+<button onclick="login()">Login</button>
+<button onclick="getData()">Get Data</button>
+
+<p id="result"></p>
+
+<script>
+let token = ""
+
+function login() {
+  fetch("/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      username: document.getElementById("name").value
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    token = data.token
+    document.getElementById("result").textContent = "Logged in"
+  })
+}
+
+function getData() {
+  fetch("/api/data", {
+    headers: { Authorization: token }
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("result").textContent = data.message
+  })
+}
+</script>
+
+</body>
+</html>
